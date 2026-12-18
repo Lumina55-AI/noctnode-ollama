@@ -1,0 +1,13 @@
+{
+  "name": "Ollama",
+  "description": "Download and chat with language models on an NVIDIA GPU using the Ollama CLI or a local HTTP API.",
+  "icon": "ollama",
+  "kind": "gpu",
+  "versions": [
+    {
+      "tag": "0.40.23-cuda13.0-r1",
+      "cuda": "13.0",
+      "min_driver_branch": 580
+    }
+  ]
+}
