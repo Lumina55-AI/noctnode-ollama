@@ -4,26 +4,26 @@
 
 <h1 align="center">NoctNode Ollama</h1>
 
-<p align="center">在实例上运行大语言模型。可以直接在终端对话，也可以从 Python 调用同一个模型。</p>
+<p align="center">在 GPU 实例上下载并运行大语言模型。可以直接在终端对话，也可以通过本机 HTTP 接口调用。</p>
 
 | 环境 | 说明 |
 | --- | --- |
-| 镜像版本 | `0.40.23-cuda13.0-r1` |
+| 镜像版本 | `0.40.23-cuda13.0-r2` |
 | 运行平台 | Ubuntu 24.04 · x86-64 · GPU |
-| GPU 环境 | CUDA 13.0 · NVIDIA R580+ |
-| 工具 | Ollama 0.40.23 · Python 3.12 |
-| 本机接口 | `127.0.0.1:11434` |
+| GPU 运行时 | Ollama 内置 CUDA 13.0 运行时 · NVIDIA R580+（**不含 `nvcc` 与完整 CUDA Toolkit**） |
+| 预装工具 | Ollama 0.40.23 · Python 3.12 · Git · `curl` · `wget` · `tmux` · `jq` · `htop` |
+| 默认配置 | 本机接口 `127.0.0.1:11434` · 模型目录 `~/.ollama/models` |
+
+镜像仅包含 Ollama 所需的 CUDA 运行时，**不含 `nvcc` 和完整 CUDA Toolkit**，也不含模型权重。拉取大模型前请核对模型许可、磁盘容量和单卡显存需求。
 
 创建实例时选择 **GPU** 套餐，在「预装环境与应用」中选择 **Ollama**，核对上表中的版本。实例运行后，打开网页终端或通过 SSH 登录。
 
 ## 启动服务
 
-镜像不含模型权重。第一次运行模型时会下载到数据盘。更换大模型前，先核对模型许可、下载大小和显存需求。
+直接以默认用户运行 `ollama serve`，默认监听 `127.0.0.1:11434` 并将模型保存到数据盘上的 `~/.ollama/models`。仅在需要自定义路径或端口时，在启动命令前直接写 `OLLAMA_MODELS=... OLLAMA_HOST=... ollama serve`。
 
 ```bash
-export OLLAMA_MODELS=/home/work/ollama/models
-mkdir -p "$OLLAMA_MODELS"
-OLLAMA_HOST=127.0.0.1:11434 ollama serve
+ollama serve
 ```
 
 ## 发送问题并确认 GPU 使用情况
@@ -35,7 +35,7 @@ ollama run qwen2.5:0.5b "What is 6 times 7?"
 ollama ps
 ```
 
-收到回答后查看 **PROCESSOR** 列。`100% GPU` 表示整个模型已加载到显卡，`100% CPU` 表示使用 CPU。模型空闲后可能卸载，请在收到回答后立即检查。
+收到回答后立即查看 **PROCESSOR** 列：`100% GPU` 表示整个模型已加载到显卡，`100% CPU` 表示回退到 CPU。
 
 ## 从 Python 调用同一模型
 
@@ -52,10 +52,10 @@ PY
 
 ## 常见问题
 
-**连接被拒绝？** 检查第一个终端里的服务是否仍在运行。接口只需监听本机。
+**连接被拒绝？** 检查第一个终端里的 `ollama serve` 是否仍在运行，接口保持监听本机 `127.0.0.1:11434`。
 
-**重启服务后找不到模型？** 用相同的 `OLLAMA_MODELS` 路径启动服务，再在另一个终端运行 `ollama list` 查看已有模型。
+**需要安装额外 Python 客户端依赖？** 在 `/home/work` 下的项目目录创建虚拟环境（`python -m venv .venv && source .venv/bin/activate`），再使用 `python -m pip install`。
 
-**模型只有一部分在 GPU 上？** 尝试更小的模型或释放显存。运行 `ollama stop qwen2.5:0.5b` 可以卸载示例模型并保留文件。
+**模型只有一部分在 GPU 上？** 换用更小参数或量化版本；执行 `ollama stop qwen2.5:0.5b` 可卸载显存并保留磁盘上的模型文件。
 
 > 请将文件保存在 `/home/work`，销毁实例前先备份到实例外。关闭终端后，运行中的实例仍会计费。

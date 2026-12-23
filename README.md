@@ -4,40 +4,40 @@
 
 <h1 align="center">NoctNode Ollama</h1>
 
-<p align="center">Run a language model locally on the instance. Use the terminal for a quick chat or call the same model from Python.</p>
+<p align="center">Download and run language models on an NVIDIA GPU via the Ollama CLI or its local HTTP API.</p>
 
 | Environment | Details |
 | --- | --- |
-| Version | `0.40.23-cuda13.0-r1` |
+| Version | `0.40.23-cuda13.0-r2` |
 | Platform | Ubuntu 24.04 · x86-64 · GPU |
-| GPU runtime | CUDA 13.0 · NVIDIA R580+ |
-| Tools | Ollama 0.40.23 · Python 3.12 |
-| API | `127.0.0.1:11434` |
+| GPU runtime | Ollama CUDA 13.0 runtime · NVIDIA R580+ (no `nvcc` or full CUDA Toolkit) |
+| Tools | Ollama 0.40.23 · Python 3.12 · Git · `curl` · `wget` · `tmux` · `jq` · `htop` |
+| Local API | `127.0.0.1:11434` (default) · models in `~/.ollama/models` |
 
-Choose a **GPU** plan. Under **Preinstalled environment**, select **Ollama** and check the version above. Open the web terminal or connect over SSH when the instance is running.
+This image bundles Ollama's CUDA runtime libraries only—it **does not include `nvcc` or the full CUDA Toolkit**, nor does it pre-bundle model weights. Choose VRAM and data disk capacity to fit the models you plan to pull.
+
+Choose a **GPU** plan. Under **Preinstalled environment**, select **Ollama** and check the version shown above. Once the instance is running, open the web terminal or connect over SSH.
 
 ## Start the server
 
-The image contains no model weights. The first run downloads a model to the data disk. Check the model license, download size and memory needs before choosing a larger model.
+Running `ollama serve` directly as the default login user listens on `127.0.0.1:11434` and stores downloaded models in `~/.ollama/models` (inside `/home/work` on the data disk). Override `OLLAMA_MODELS` or `OLLAMA_HOST` inline only if you need a different directory or port.
 
 ```bash
-export OLLAMA_MODELS=/home/work/ollama/models
-mkdir -p "$OLLAMA_MODELS"
-OLLAMA_HOST=127.0.0.1:11434 ollama serve
+ollama serve
 ```
 
-## Ask a question and check GPU use
+## Run a prompt and verify GPU usage
 
-Leave the server running. In a **second terminal on the instance**, run a small model. Internet access is required for the initial download.
+Keep the server running. In a **second terminal on the instance**, pull and run a small model (requires outbound internet on the first run):
 
 ```bash
 ollama run qwen2.5:0.5b "What is 6 times 7?"
 ollama ps
 ```
 
-After the response, check **PROCESSOR**. `100% GPU` means the model is loaded on the GPU. `100% CPU` means it is running on CPU. Run `ollama ps` before the idle model unloads.
+Check the **PROCESSOR** column from `ollama ps` right after the reply: `100% GPU` confirms the model ran on the GPU, while `100% CPU` indicates CPU fallback.
 
-## Call the same model from Python
+## Call the local HTTP API from Python
 
 ```bash
 python - <<'PY'
@@ -52,10 +52,10 @@ PY
 
 ## Troubleshooting
 
-**Connection refused?** Start the server in the first terminal and leave it open. Keep the API bound to localhost.
+**Connection refused?** Check that `ollama serve` is still running in the first terminal. Keep the service bound to localhost (`127.0.0.1:11434`).
 
-**Model missing after a restart?** Start the server with the same `OLLAMA_MODELS` path. Run `ollama list` in the second terminal to see which models it finds.
+**Need extra Python client libraries?** Create a virtual environment in your project folder under `/home/work` (`python -m venv .venv && source .venv/bin/activate`) before running `python -m pip install`.
 
-**Partly on CPU?** Try a smaller model or free GPU memory. Use `ollama stop qwen2.5:0.5b` to unload the example without deleting its files.
+**Model only partially on GPU?** Try a smaller quantization or free GPU memory with `ollama stop qwen2.5:0.5b` (keeps downloaded weights on disk).
 
-> Keep your files in `/home/work` and back them up outside the instance before destroying it. Closing a terminal does not stop billing for a running instance.
+> Save your work in `/home/work` and back it up outside the instance before destroying it. Closing the terminal leaves the instance running and billable.
