@@ -8,7 +8,7 @@
 
 | Environment | Details |
 | --- | --- |
-| Version | `0.40.23-cuda13.0-r2` |
+| Version | `0.40.23-cuda13.0-r3` |
 | Platform | Ubuntu 24.04 · x86-64 · GPU |
 | GPU runtime | Ollama CUDA 13.0 runtime · NVIDIA R580+ (no `nvcc` or full CUDA Toolkit) |
 | Tools | Ollama 0.40.23 · Python 3.12 · Git · `curl` · `wget` · `tmux` · `jq` · `htop` |

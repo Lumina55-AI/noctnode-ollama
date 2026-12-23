@@ -5,6 +5,11 @@
   "kind": "gpu",
   "versions": [
     {
+      "tag": "0.40.23-cuda13.0-r3",
+      "cuda": "13.0",
+      "min_driver_branch": 580
+    },
+    {
       "tag": "0.40.23-cuda13.0-r2",
       "cuda": "13.0",
       "min_driver_branch": 580

@@ -8,7 +8,7 @@
 
 | 环境 | 说明 |
 | --- | --- |
-| 镜像版本 | `0.40.23-cuda13.0-r2` |
+| 镜像版本 | `0.40.23-cuda13.0-r3` |
 | 运行平台 | Ubuntu 24.04 · x86-64 · GPU |
 | GPU 运行时 | Ollama 内置 CUDA 13.0 运行时 · NVIDIA R580+（**不含 `nvcc` 与完整 CUDA Toolkit**） |
 | 预装工具 | Ollama 0.40.23 · Python 3.12 · Git · `curl` · `wget` · `tmux` · `jq` · `htop` |
